@@ -1,3 +1,4 @@
+import { isLegacyRailChevronBlur } from '@iptvnator/ui/components';
 import {
     AfterViewInit,
     ChangeDetectionStrategy,
@@ -32,6 +33,8 @@ import { TranslatePipe } from '@ngx-translate/core';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ContentRailShellComponent implements AfterViewInit, OnDestroy {
+    /** Rail chevron kill switch, read once per rail. */
+    readonly legacyChevronBlur = isLegacyRailChevronBlur();
     readonly label = input.required<string>();
     /** Subtle pill next to the label. Hidden when null or <= 0. */
     readonly totalCount = input<number | null>(null);
@@ -45,7 +48,8 @@ export class ContentRailShellComponent implements AfterViewInit, OnDestroy {
     /** Optional active-accent decoration (e.g. the currently-scoped section). */
     readonly active = input<boolean>(false);
 
-    private readonly track = viewChild.required<ElementRef<HTMLDivElement>>('track');
+    private readonly track =
+        viewChild.required<ElementRef<HTMLDivElement>>('track');
 
     readonly canScrollLeft = signal(false);
     readonly canScrollRight = signal(false);
@@ -65,7 +69,9 @@ export class ContentRailShellComponent implements AfterViewInit, OnDestroy {
     ngAfterViewInit(): void {
         this.viewReady.set(true);
         this.updateScrollState();
-        this.resizeObserver = new ResizeObserver(() => this.updateScrollState());
+        this.resizeObserver = new ResizeObserver(() =>
+            this.updateScrollState()
+        );
         this.resizeObserver.observe(this.track().nativeElement);
     }
 
